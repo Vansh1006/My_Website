@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeonX Live Crypto & NFT Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-bolt brand-icon neon-pulse"></i>
+      <span class="brand-text">NeonX</span>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-go="dashboard"><i class="fa-solid fa-gauge-high glow-icon"></i><span>Dashboard</span></a>
+      <a class="nav-item" data-go="markets"><i class="fa-brands fa-bitcoin glow-icon"></i><span>Markets</span></a>
+      <a class="nav-item" data-go="portfolio"><i class="fa-solid fa-table-list glow-icon"></i><span>Portfolio</span></a>
+      <a class="nav-item" data-go="nfts"><i class="fa-solid fa-shapes glow-icon"></i><span>NFTs</span></a>
+      <a class="nav-item" data-go="settings"><i class="fa-solid fa-gear glow-icon"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn gradient ripple"><i class="fa-solid fa-plus"></i> New Watchlist</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="searchInput" type="text" placeholder="Search coins, NFTs, collections..." />
+      </div>
+      <div class="actions">
+        <button class="icon-btn"><i class="fa-regular fa-bell glow-icon neon-pulse"></i></button>
+        <button class="icon-btn"><i class="fa-regular fa-moon glow-icon"></i></button>
+        <div class="avatar"><img src="https://i.pravatar.cc/40?img=11" alt="User avatar" /></div>
+      </div>
+    </header>
+
+    <!-- Dashboard View -->
+    <section class="view" id="view-dashboard" data-route="dashboard">
+      <section class="cards" id="cardsSection"></section>
+      <section class="grid-2">
+        <div class="panel tilt">
+          <div class="panel-header">
+            <h3>Price Trends</h3>
+            <div class="panel-actions">
+              <button class="btn xs gradient ripple" data-range="1">1D</button>
+              <button class="btn xs ghost ripple" data-range="7">1W</button>
+              <button class="btn xs ghost ripple" data-range="30">1M</button>
+              <button class="btn xs ghost ripple" data-range="365">1Y</button>
+            </div>
+          </div>
+          <canvas id="priceChart" height="120"></canvas>
+        </div>
+        <div class="panel tilt">
+          <div class="panel-header"><h3>Market Dominance</h3></div>
+          <canvas id="dominanceChart" height="120"></canvas>
+        </div>
+      </section>
+      <section class="panel tilt">
+        <div class="panel-header">
+          <h3>Trending NFT Gallery</h3>
+          <div class="panel-actions">
+            <button class="btn ghost ripple"><i class="fa-solid fa-filter"></i> Filter</button>
+            <button class="btn gradient ripple"><i class="fa-solid fa-arrow-rotate-right"></i> Refresh</button>
+          </div>
+        </div>
+        <div class="nft-grid" id="nftGrid"></div>
+      </section>
+      <section class="panel tilt">
+        <div class="panel-header"><h3>Top Movers</h3></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Coin</th><th>Price</th><th>24h</th><th>Market Cap</th><th>Action</th></tr>
+            </thead>
+            <tbody id="moversBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Markets View -->
+    <section class="view hidden" id="view-markets" data-route="markets">
+      <div class="panel tilt">
+        <div class="panel-header">
+          <h3>Markets</h3>
+          <div class="panel-actions">
+            <button class="btn xs ghost ripple" id="marketsPrev">Prev</button>
+            <button class="btn xs ghost ripple" id="marketsNext">Next</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market Cap</th><th>Volume 24h</th><th>Watch</th></tr>
+            </thead>
+            <tbody id="marketsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio View -->
+    <section class="view hidden" id="view-portfolio" data-route="portfolio">
+      <div class="panel tilt">
+        <div class="panel-header">
+          <h3>Portfolio (Demo Watchlist)</h3>
+          <div class="panel-actions">
+            <input id="watchInput" class="input" placeholder="Add coin by symbol or name..." />
+            <button class="btn gradient ripple" id="watchAddBtn">Add</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Coin</th><th>Price</th><th>24h</th><th>Holdings</th><th>Actions</th></tr></thead>
+            <tbody id="watchBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- NFTs View -->
+    <section class="view hidden" id="view-nfts" data-route="nfts">
+      <div class="panel tilt">
+        <div class="panel-header">
+          <h3>NFT Collections</h3>
+          <div class="panel-actions">
+            <input id="nftSearchInput" class="input" placeholder="Search NFT collections..." />
+            <button class="btn gradient ripple" id="nftSearchBtn">Search</button>
+          </div>
+        </div>
+        <div class="nft-grid" id="nftGridLarge"></div>
+      </div>
+    </section>
+
+    <!-- Settings View -->
+    <section class="view hidden" id="view-settings" data-route="settings">
+      <div class="panel tilt">
+        <div class="panel-header"><h3>Settings</h3></div>
+        <p>Optional CoinGecko Demo API Key:</p>
+        <input id="cgKeyInput" class="input" placeholder="x-cg-demo-api-key" />
+        <button class="btn gradient ripple" id="saveKeyBtn">Save</button>
+        <p id="keyStatus" class="sub"></p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer"><span>© 2025 NeonX Dashboard</span><span>Live Data Powered by CoinGecko</span></footer>
+  </main>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
